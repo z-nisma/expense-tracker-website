@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker</title>
+    <link rel="stylesheet" href="expense.css">
+</head>
+<body>
+    <div class="card">
+
+        <div class="header">
+            <h1>Expense Tracker</h1>
+            <div class="money-spent">
+                <h3>$<span id="current-money">0.00</span></h3>
+            </div>   
+        </div> 
+        <hr style="color: rgb(214, 213, 213);">
+
+        <div class="add-card">
+            <p>Add Expense</p>
+            <input type="text" id="type" placeholder="Type ...">
+            <input type="number" id="cost" placeholder="Cost...">
+            <button id="add-element" onclick="addToExpenses()">Add</button>
+        </div>
+
+        <div class="search-card">
+            <input type="text" id="search-element" placeholder="Search Expenses...">
+        </div>
+        <h2>Expenses</h2>
+        <div id="display-expenses">
+            
+        </div>
+
+        <div class="pop-up" id="popUp">
+            <input type="text" id="new-type">
+            <input type="number" id="new-cost">
+            <button id="save-btn" onclick="update()">save</button>
+        </div>
+    </div>
+
+    <script>
+        
+        let editIndex = -1;
+        
+        let expenses = [
+            {
+                type:"Food",
+                cost:200
+            },
+            {
+                type:"Office",
+                cost:100
+            },
+            {
+                type:"Electronics",
+                cost:600
+            }
+        ];
+
+        let savedExpenses = localStorage.getItem("expenses");
+
+        if (savedExpenses !== null)
+        {
+            expenses = JSON.parse(savedExpenses);
+        }
+
+
+        function addToExpenses(){
+
+        let typeOfExpense = document.getElementById("type").value.trim();
+        let costOfExpense = document.getElementById("cost").value;
+        let costNum = Number(costOfExpense);
+
+        
+
+        if(typeOfExpense ==="" || costNum <= 0)
+        {
+            alert("Please enter a valid type of expense and amount");
+        }
+
+        else{
+            expenses.push({
+                type: typeOfExpense,
+                cost: costNum
+            })
+
+            localStorage.setItem("expenses", JSON.stringify(expenses));
+            console.log(expenses);
+            displayExpense(expenses);
+        }            
+        }
+
+        function displayExpense(expenseList){
+
+            let allexpenses = document.getElementById("display-expenses");
+            allexpenses.innerHTML = "";
+
+            for(let i = 0; i<expenseList.length; i++)
+            {
+                allexpenses.innerHTML +=`
+                <div class="block">
+                    <div class = expense-element>
+                    <p>${expenseList[i].type}</p>
+                    <p>$${expenseList[i].cost}</p>
+                </div>
+                <button id="delete-btn" onclick="remove(${i})">Delete</button>
+                <button id="edit-btn" onclick="edit(${i})">Edit</button>
+                <div>
+                
+                
+                `;
+            }
+            total();
+        }
+
+        displayExpense(expenses);
+        let searchElements = document.getElementById("search-element");
+        searchElements.addEventListener("input", search);
+
+        function search(){
+            let searchElement = document.getElementById("search-element").value;
+            let matchingProduct = [];
+
+            if(searchElement === "")
+            {
+                displayExpense(expenses);
+                return;
+            }
+
+            for(let i = 0; i<expenses.length; i++)
+            {
+                if(expenses[i].type.toLowerCase().includes(searchElement.toLowerCase())){
+                    matchingProduct.push(expenses[i]);
+                }
+            }
+
+            displayExpense(matchingProduct);
+        }
+
+        function total()
+        {
+            currentMoney = document.getElementById("current-money");
+            let total=0;
+            for(let i=0; i<expenses.length; i++){
+                total += expenses[i].cost;
+            }
+            currentMoney.textContent = total;
+        }
+
+        total();
+
+        function remove(index){
+            expenses.splice(index,1);
+            localStorage.setItem("expenses", JSON.stringify(expenses));
+            displayExpense(expenses);
+            
+        }
+        
+
+        function edit(index){
+            let typeOfExpense = document.getElementById("type").value.trim();
+            let costOfExpense = document.getElementById("cost").value;
+            let costNum = Number(costOfExpense);
+            editIndex = index;
+            document.getElementById("popUp").style.display = "block";
+            document.getElementById("new-type").value = expenses[index].type;
+            document.getElementById("new-cost").value = expenses[index].cost;
+        }
+
+        function update()
+        {
+
+            let newType = document.getElementById("new-type").value.trim();
+            let newCost =  Number(document.getElementById("new-cost").value);
+
+            if(newType === "" || newCost <= 0){
+                alert("Please enter a valid amount and type!");
+            }
+            else{
+                expenses[editIndex].type = newType;
+                expenses[editIndex].cost = newCost;
+                localStorage.setItem("expenses", JSON.stringify(expenses));
+                document.getElementById("popUp").style.display = "none";
+                alert("Expense Updated Successfully!")}
+            
+            displayExpense(expenses);
+        }
+        
+
+        
+    </script>
+</body>
+</html>
